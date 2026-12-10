@@ -9,64 +9,71 @@
 </p>
 
 <p align="center">
-  <b>Generasi baru otomatisasi platform PixVerse berbasis Reverse-Engineered Internal REST API</b> — <br/>
-  Pembuatan akun otomatis berulang, bypass Cloudflare Turnstile hemat memori, dan unduhan video master asli <b>100% bebas watermark</b> langsung dari CDN.
+  <b>Headless PixVerse automation pipeline powered by internal REST API integration</b> — <br/>
+  Automated account registration, low-memory Cloudflare Turnstile solver isolation, and direct unwatermarked master video downloads from CDN.
 </p>
 
 ---
 
-## ⚡ Apa yang Baru di v4.0?
+## ⚡ What's New in v4.0
 
-Versi 4.0 merupakan perombakan arsitektur dari versi sebelumnya (v3.0 berbasis SeleniumBase):
-- **Level 1 Pure HTTP Engine (`curl_cffi`)**: Meniru TLS Fingerprint (JA3/JA4) dan HTTP/2 Chrome 120, menembus Cloudflare edge WAF tanpa overhead browser.
-- **Resource & Thermal Guard**: Solver captcha Turnstile berjalan di sub-proses terisolasi dengan auto-kill process (`0 zombie Chrome`, hemat CPU & RAM di laptop tipis).
-- **Zero-Watermark Native CDN Routing**: Mengarahkan unduhan otomatis ke master render `/media/web/ori/` pada CDN PixVerse, menghasilkan video asli resolusi penuh tanpa watermark tanpa memerlukan cropping.
-- **Temp-Mail.io REST Ingestion**: Pembuatan email dan polling kode OTP 8-karakter otomatis via REST API dengan domain terverifikasi `@olipii.com`.
+Version 4.0 is a full architectural rewrite replacing the earlier SeleniumBase browser workflow with a headless HTTP pipeline:
+
+- **Pure HTTP Client (`curl_cffi`):** Emulates Chrome 120 TLS (JA3/JA4) and HTTP/2 fingerprints without full-browser overhead.
+- **Resource & Thermal Guard:** Runs Turnstile verification in an isolated worker subprocess with automatic process cleanup (`turnstile_solver.py`, `solve_worker.py`).
+- **Unwatermarked CDN Routing:** Downloads original full-resolution master renders directly from PixVerse `/media/web/ori/` CDN paths.
+- **Temp-Mail.io REST Integration:** Automated inbox creation and 8-character OTP polling via `temp_mail.py`.
 
 ---
 
-## 📂 Struktur Modul
+## 📂 Module Structure
 
 ```text
-├── temp_mail.py          # Klien REST API temp-mail.io (@olipii.com)
-├── solve_worker.py       # Isolated Cloudflare Turnstile solver
-├── turnstile_solver.py   # Process controller & RAM guard
-├── pixverse_client.py    # HTTP client PixVerse API (Register, Credits, T2V)
-├── register_account.py   # Pipeline pembuatan akun baru otomatis
-├── generate_video.py     # CLI generator video & auto-downloader unwatermarked
-├── accounts.example.json # Contoh format database akun lokal
-├── requirements.txt      # Dependensi pustaka Python
-└── outputs/              # Direktori penyimpanan file video MP4
+├── temp_mail.py          # Temp-Mail.io REST API client
+├── solve_worker.py       # Isolated Cloudflare Turnstile solver worker
+├── turnstile_solver.py   # Subprocess controller & memory guard
+├── pixverse_client.py    # PixVerse API client (registration, credits, text-to-video)
+├── register_account.py   # Automated account registration pipeline
+├── generate_video.py     # Video generation CLI & unwatermarked CDN downloader
+├── batch_runner.py       # Automated 10-video batch orchestrator with manifest checkpointing
+├── accounts.example.json # Example local accounts JSON format
+├── requirements.txt      # Python dependencies
+└── outputs/              # Downloaded MP4 output directory
 ```
 
 ---
 
-## 🛠️ Instalasi & Persiapan
+## 🛠️ Installation & Setup
 
-### 1. Pasang Dependensi
+### 1. Clone Repository
+```bash
+git clone https://github.com/Jarotttttt/AutoPix.git
+cd AutoPix
+```
+
+### 2. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
-*(Atau jalankan instan via `uv run` tanpa instalasi manual).*
 
 ---
 
-## 🚀 Penggunaan
+## 🚀 Usage
 
-### 1. Buat Akun Baru Otomatis
+### 1. Register an Account
 ```bash
 python register_account.py
 ```
-*(Otomatis membuat email `@olipii.com`, menyelesaikan captcha Turnstile, mendaftarkan akun, dan menyimpan token JWT ke `accounts.json` dengan jatah 60 credits package + 3x kuota High Quality).*
 
 ### 2. Generate Video
 ```bash
 python generate_video.py --prompt "A cute cat running happily in a flower field" --aspect 16:9 --duration 5
 ```
-*(Otomatis menggunakan akun terbaru dari `accounts.json`, memanggil API PixVerse v4.5, dan langsung mengunduh video master tanpa watermark ke folder `outputs/`).*
+
+Generated videos are saved directly to `outputs/`.
 
 ---
 
-## 📝 Lisensi & Disclaimer
-Proyek ini dilisensikan di bawah lisensi MIT.
-Dibuat untuk tujuan edukasi, riset arsitektur jaringan, dan pengujian otomasi.
+## 📝 License & Disclaimer
+
+This project is licensed under the [MIT License](LICENSE). Built for educational research and network automation testing.
